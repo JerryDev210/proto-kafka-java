@@ -5,13 +5,17 @@ import com.jerrydev.kafkalearn.dtos.RequestDto;
 import lombok.AllArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 @AllArgsConstructor
 public class EmailKafkaProducer {
-    private final KafkaTemplate<Object, KafkaMessageDto> kafkaTemplate;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
+
     public void sendToTopic(RequestDto request){
-        kafkaTemplate.send(request.getPriority(),toKafkaMessage(request));
+        String jsonText = objectMapper.writeValueAsString(toKafkaMessage(request));
+        kafkaTemplate.send("email-"+request.getPriority(),jsonText);
     }
 
     public KafkaMessageDto toKafkaMessage ( RequestDto obj){
@@ -20,4 +24,5 @@ public class EmailKafkaProducer {
                 obj.getSubject(),
                 obj.getBody());
     }
+
 }
