@@ -1,1 +1,48 @@
-spring.application.name=kafka-learn
+#file: noinspection SpellCheckingInspection
+spring:
+  application:
+    name: kafka-learn
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: xxx@gmail.com
+    password: xxx
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  kafka:
+    bootstrap-servers: localhost:19092,localhost:19093,localhost:19094
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      #for batching:
+      properties:
+        batch.size: 1024
+        linger.ms: 500
+        acks: all
+        enable.idempotence: true
+
+    consumer:
+      #group-id: job-workers
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      # batch fetching
+      max-poll-records: 300
+      properties:
+        fetch.min.bytes: 1024
+        fetch.max.wait.ms: 3000
+
+    listener:
+      #type: batch
+      ack-mode: manual
+      #concurrency: 3
